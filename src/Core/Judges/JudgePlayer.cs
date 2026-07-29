@@ -9,6 +9,7 @@ public class JudgeRender {
 	public float Y;
 	public int DespawnYThreshold;
 	public float SpawnTime;
+	public JudgeType Judge;
 }
 
 public class JudgePlayer {
@@ -93,7 +94,8 @@ public class JudgePlayer {
 			Lane = judge.Column,
 			Y = int.MinValue,
 			DespawnYThreshold = BaseDespawnThreshold,
-			SpawnTime = _scrollInfo.GetNoteSpawnTime(judge.Timestamp, _beatmap.TimingPoints)
+			SpawnTime = _scrollInfo.GetNoteSpawnTime(judge.Timestamp, _beatmap.TimingPoints),
+			Judge = judge.Judge
 		});
 	}
 

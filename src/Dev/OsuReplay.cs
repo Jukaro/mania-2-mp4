@@ -5,7 +5,6 @@ using Avalonia.Media.Imaging;
 using Rythmify.Core;
 using Rythmify.Core.Beatmap;
 using Rythmify.Core.Game;
-using Rythmify.Core.Judges;
 using Rythmify.Core.Replay;
 using Rythmify.UI;
 
@@ -20,6 +19,8 @@ public class OsuReplay {
 	private InputsRenderer _inputsRenderer;
 	private SkinRenderer _skinRenderer;
 
+	private JudgeRenderer _judgeRenderer;
+
 	private Rect _bounds;
 	private Bitmap _background;
 
@@ -32,6 +33,7 @@ public class OsuReplay {
 		_skinRenderer = new(skin);
 		_beatmapRenderer = new(_skinRenderer, bounds);
 		_inputsRenderer = new(_skinRenderer, bounds);
+		_judgeRenderer = new(_skinRenderer, bounds);
 
 		_bounds = bounds;
 		_background = BeatmapDisplayHelper.GetBackground(beatmap);
@@ -43,13 +45,14 @@ public class OsuReplay {
 		_inputsPlayer = new(replay, beatmap.Beatmap.GeneralData.AudioLeadIn);
 
 		var res = ReplayProcessor.Process(beatmap, replay, -1);
-		// _judgePlayer = new(res, replay);
+		_judgePlayer = new(res, beatmap.Beatmap, _skinRenderer.GetSkin().ManiaSection.HitPosition);
 	}
 
 	public void UpdateSkin(ReplaySkinData skin) {
 		_skinRenderer = new SkinRenderer(skin);
 		_beatmapRenderer.UpdateSkinRenderer(_skinRenderer);
 		_inputsRenderer.UpdateSkinRenderer(_skinRenderer);
+		_judgeRenderer.UpdateSkinRenderer(_skinRenderer);
 	}
 
 	public void ChangeBackgroundOpacity(double opacity) {
@@ -58,6 +61,7 @@ public class OsuReplay {
 
 	public void ChangeScrollSpeed(int scrollSpeed) {
 		_beatmapPlayer.SetScrollSpeed(scrollSpeed);
+		_judgePlayer.SetScrollSpeed(scrollSpeed);
 	}
 
 	public void Dispose() {
@@ -94,5 +98,7 @@ public class OsuReplay {
 			drawingContext.DrawImage(_background, new Rect(0, 0, _background.Size.Width * (_bounds.Height / _background.Size.Height), _bounds.Height));
 		_beatmapRenderer.Render(_beatmapPlayer, drawingContext);
 		_inputsRenderer.Render(_inputsPlayer, drawingContext);
+
+		_judgeRenderer.Render(_judgePlayer, drawingContext);
 	}
 }
