@@ -60,8 +60,8 @@ public partial class DatabasesService : ObservableObject {
 			var session = SessionList.SessionsOrderedList.Where(s => s.Key == new DateTime(2025, 08, 14)).ElementAt(0).Value;
 			// var session = SessionList.SessionsOrderedList.Where(s => s.Key == new DateTime(2026, 04, 26)).ElementAt(0).Value;
 			// var replay = session.Replays[1];
-			// List<ReplayData> replays = session.Replays;
-			List<ReplayData> replays = [session.Replays[1]];
+			List<ReplayData> replays = session.Replays;
+			// List<ReplayData> replays = [session.Replays[1]];
 
 			foreach (var replay in replays) {
 				var realReplay = ReplayParser.Parse(replay.FilePath, 4, false);
@@ -70,7 +70,7 @@ public partial class DatabasesService : ObservableObject {
 
 				Logger.LogDebug($"{beatmap.BeatmapDBInfo.SongTitle} [{beatmap.BeatmapDBInfo.Difficulty}] ({beatmap.BeatmapDBInfo.ManiaStarRating[(int)Mods.None]}*)");
 
-				var res = ReplayProcessor.Process(beatmap, replay, -1);
+				var res = ReplayProcessor.Process(beatmap, realReplay, -1);
 			}
 			// replay.DebugPrintAllInputs();
 

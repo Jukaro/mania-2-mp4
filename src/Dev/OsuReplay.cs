@@ -5,6 +5,7 @@ using Avalonia.Media.Imaging;
 using Rythmify.Core;
 using Rythmify.Core.Beatmap;
 using Rythmify.Core.Game;
+using Rythmify.Core.Judges;
 using Rythmify.Core.Replay;
 using Rythmify.UI;
 
@@ -12,6 +13,8 @@ public class OsuReplay {
 	private BeatmapPlayer _beatmapPlayer = null;
 	private InputsPlayer _inputsPlayer = null;
 	private AudioPlayer _audioPlayer = null;
+
+	private JudgePlayer _judgePlayer = null;
 
 	private BeatmapRenderer _beatmapRenderer;
 	private InputsRenderer _inputsRenderer;
@@ -38,6 +41,9 @@ public class OsuReplay {
 		_beatmapPlayer = new(beatmap.Beatmap, _skinRenderer.GetSkin().ManiaSection.HitPosition);
 		_audioPlayer = new(beatmap.AudioPath);
 		_inputsPlayer = new(replay, beatmap.Beatmap.GeneralData.AudioLeadIn);
+
+		var res = ReplayProcessor.Process(beatmap, replay, -1);
+		// _judgePlayer = new(res, replay);
 	}
 
 	public void UpdateSkin(ReplaySkinData skin) {
@@ -63,18 +69,24 @@ public class OsuReplay {
 		_beatmapPlayer.Play();
 		_inputsPlayer.Play();
 		_audioPlayer.Play();
+
+		_judgePlayer.Play();
 	}
 
 	public void Pause() {
 		_beatmapPlayer.Pause();
 		_inputsPlayer.Pause();
 		_audioPlayer.Pause();
+
+		_judgePlayer.Pause();
 	}
 
 	public void Update(double deltaTime, double speedMultiplier) {
 		_beatmapPlayer.Update(deltaTime * speedMultiplier);
 		_inputsPlayer.Update(deltaTime * speedMultiplier);
 		_audioPlayer.Update();
+
+		_judgePlayer.Update(deltaTime * speedMultiplier);
 	}
 
 	public void Render(DrawingContext drawingContext) {
