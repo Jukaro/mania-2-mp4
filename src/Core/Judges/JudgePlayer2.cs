@@ -49,17 +49,17 @@ public class JudgePlayer2 {
 	public void Pause() => IsPlaying = false;
 
 	public void Update(double deltaTime) {
-		if (!IsPlaying || CurrentInputIndex >= _result.TimedJudges.Count) return;
+		if (!IsPlaying || CurrentInputIndex >= _result.JudgedInputs.Count) return;
 
 		CurrentPlayTime += deltaTime;
 
-		while (CurrentInputIndex < _result.TimedJudges.Count && CurrentPlayTime > _result.TimedJudges[CurrentInputIndex].Timestamp) {
-			var timedJudge = _result.TimedJudges[CurrentInputIndex];
-			_judgeCountByType[timedJudge.Judge]++;
+		while (CurrentInputIndex < _result.JudgedInputs.Count && CurrentPlayTime > _result.JudgedInputs[CurrentInputIndex].Timestamp) {
+			var JudgedInput = _result.JudgedInputs[CurrentInputIndex];
+			_judgeCountByType[JudgedInput.Judge]++;
 			var replay = CreateReplayFromJudgeCount(_columnCount);
 			var v1Accuracy = ScoreMetrics.ComputeV1Accuracy(replay);
 			var v2Accuracy = ScoreMetrics.ComputeV2Accuracy(replay);
-			Logger.LogDebug($"{_judgeToScore[timedJudge.Judge]} (v1: {v1Accuracy:F2}%) ((false) v2: {v2Accuracy:F2}%) ({timedJudge.Timestamp})");
+			Logger.LogDebug($"{_judgeToScore[JudgedInput.Judge]} (v1: {v1Accuracy:F2}%) ((false) v2: {v2Accuracy:F2}%) ({JudgedInput.Timestamp})");
 			CurrentInputIndex++;
 		}
 	}

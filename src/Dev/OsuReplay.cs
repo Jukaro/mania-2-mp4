@@ -13,13 +13,13 @@ public class OsuReplay {
 	private InputsPlayer _inputsPlayer = null;
 	private AudioPlayer _audioPlayer = null;
 
-	private JudgePlayer _judgePlayer = null;
+	private JudgedInputPlayer _judgedInputPlayer = null;
 
 	private BeatmapRenderer _beatmapRenderer;
 	private InputsRenderer _inputsRenderer;
 	private SkinRenderer _skinRenderer;
 
-	private JudgeRenderer _judgeRenderer;
+	private JudgedInputRenderer _judgedInputRenderer;
 
 	private Rect _bounds;
 	private Bitmap _background;
@@ -33,7 +33,7 @@ public class OsuReplay {
 		_skinRenderer = new(skin);
 		_beatmapRenderer = new(_skinRenderer, bounds);
 		_inputsRenderer = new(_skinRenderer, bounds);
-		_judgeRenderer = new(_skinRenderer, bounds);
+		_judgedInputRenderer = new(_skinRenderer, bounds);
 
 		_bounds = bounds;
 		_background = BeatmapDisplayHelper.GetBackground(beatmap);
@@ -45,14 +45,14 @@ public class OsuReplay {
 		_inputsPlayer = new(replay, beatmap.Beatmap.GeneralData.AudioLeadIn);
 
 		var res = ReplayProcessor.Process(beatmap, replay, -1);
-		_judgePlayer = new(res, beatmap.Beatmap, _skinRenderer.GetSkin().ManiaSection.HitPosition);
+		_judgedInputPlayer = new(res, beatmap.Beatmap, _skinRenderer.GetSkin().ManiaSection.HitPosition);
 	}
 
 	public void UpdateSkin(ReplaySkinData skin) {
 		_skinRenderer = new SkinRenderer(skin);
 		_beatmapRenderer.UpdateSkinRenderer(_skinRenderer);
 		_inputsRenderer.UpdateSkinRenderer(_skinRenderer);
-		_judgeRenderer.UpdateSkinRenderer(_skinRenderer);
+		_judgedInputRenderer.UpdateSkinRenderer(_skinRenderer);
 	}
 
 	public void ChangeBackgroundOpacity(double opacity) {
@@ -61,7 +61,7 @@ public class OsuReplay {
 
 	public void ChangeScrollSpeed(int scrollSpeed) {
 		_beatmapPlayer.SetScrollSpeed(scrollSpeed);
-		_judgePlayer.SetScrollSpeed(scrollSpeed);
+		_judgedInputPlayer.SetScrollSpeed(scrollSpeed);
 	}
 
 	public void Dispose() {
@@ -74,7 +74,7 @@ public class OsuReplay {
 		_inputsPlayer.Play();
 		_audioPlayer.Play();
 
-		_judgePlayer.Play();
+		_judgedInputPlayer.Play();
 	}
 
 	public void Pause() {
@@ -82,7 +82,7 @@ public class OsuReplay {
 		_inputsPlayer.Pause();
 		_audioPlayer.Pause();
 
-		_judgePlayer.Pause();
+		_judgedInputPlayer.Pause();
 	}
 
 	public void Update(double deltaTime, double speedMultiplier) {
@@ -90,7 +90,7 @@ public class OsuReplay {
 		_inputsPlayer.Update(deltaTime * speedMultiplier);
 		_audioPlayer.Update();
 
-		_judgePlayer.Update(deltaTime * speedMultiplier);
+		_judgedInputPlayer.Update(deltaTime * speedMultiplier);
 	}
 
 	public void Render(DrawingContext drawingContext) {
@@ -99,6 +99,6 @@ public class OsuReplay {
 		_beatmapRenderer.Render(_beatmapPlayer, drawingContext);
 		_inputsRenderer.Render(_inputsPlayer, drawingContext);
 
-		_judgeRenderer.Render(_judgePlayer, drawingContext);
+		_judgedInputRenderer.Render(_judgedInputPlayer, drawingContext);
 	}
 }

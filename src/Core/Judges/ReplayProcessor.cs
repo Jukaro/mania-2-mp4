@@ -99,15 +99,25 @@ class HoldNoteJudgeInfo {
 	public bool IsIn50Mode;
 }
 
-public class TimedJudge {
+public class JudgedInput {
 	public int Timestamp;
 	public JudgeType Judge;
 	public int Column;
+	public int NoteTimestamp;
+	public int HitError;
+
+	public JudgedInput(int timestamp, JudgeType judge, int column, int noteTimestamp, int hitError) {
+		Timestamp = timestamp;
+		Judge = judge;
+		Column = column;
+		NoteTimestamp = noteTimestamp;
+		HitError = hitError;
+	}
 }
 
 public class ProcessedReplayResult {
 	public ReplayData Score;
-	public List<TimedJudge> TimedJudges;
+	public List<JudgedInput> JudgedInputs;
 }
 
 public static class ReplayProcessor {
@@ -122,14 +132,14 @@ public static class ReplayProcessor {
 		private Dictionary<JudgeType, double> judgeWindows = new();
 		private Dictionary<JudgeType, short> judgeCountByType = new(); // voir plus bas
 		private HoldNoteJudgeInfo[] holdNotesJudgeInfos;
-		private List<TimedJudge> timedJudges = new();
+		private List<JudgedInput> timedJudges = new();
 		private int columnCount;
 
 		public ProcessedReplayResult Process(BeatmapWithScores beatmap, ReplayData replay, int inputOffset) {
 			ProcessReplay(beatmap, replay, inputOffset);
 			return new ProcessedReplayResult() {
 				Score = CreateReplayFromJudgeCount(columnCount),
-				TimedJudges = timedJudges
+				JudgedInputs = timedJudges
 			};
 		}
 
@@ -205,7 +215,7 @@ public static class ReplayProcessor {
 			if (info.Note.Kind == ReplayNoteEventKind.HoldNoteStart)
 				return;
 
-			RecordJudgement(judge, info.Input.Time, info.Input.Column);
+			RecordJudgement(info.Input.Time, judge, info.Input.Column, info.Note.Time, hitError);
 			// LogCurrentReplayStats();
 		}
 
@@ -215,9 +225,9 @@ public static class ReplayProcessor {
 			list[evt.Column].Remove(evt);
 		}
 
-		private void RecordJudgement(JudgeType judge, int timestamp, int column) {
+		private void RecordJudgement(int timestamp, JudgeType judge, int column, int noteTimestamp, int hitError) {
 			judgeCountByType[judge]++;
-			timedJudges.Add(new () { Judge = judge, Timestamp = timestamp, Column = column });
+			timedJudges.Add(new (timestamp, judge, column, noteTimestamp, hitError));
 		}
 
 		private void InitNextNotes(Dictionary<int, List<ReplayEvent>> nextNotes, BeatmapHitObject[] notes, int columnCount, int audioLeadIn) {
@@ -317,7 +327,7 @@ public static class ReplayProcessor {
 
 		private bool TryHandleOrphanEvent(ReplayEvent? closestNextNote, ReplayEvent? closestNextInput) {
 			if (closestNextNote != null && (closestNextInput == null || closestNextNote.Time < closestNextInput.Time) && nextInputs[closestNextNote.Column].Count == 0) {
-				RecordJudgement(JudgeType.Miss, closestNextNote.Time, closestNextNote.Column);
+				RecordJudgement(closestNextNote.Time, JudgeType.Miss, closestNextNote.Column, closestNextNote.Time, 0);
 				nextNotes[closestNextNote.Column].Remove(closestNextNote);
 				return true;
 			} else if (closestNextInput != null && (closestNextNote == null || closestNextInput.Time <= closestNextNote.Time) && nextNotes[closestNextInput.Column].Count == 0) {
